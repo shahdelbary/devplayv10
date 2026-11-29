@@ -1,37 +1,16 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const canvas = document.querySelector('#matrix');
+  const canvas = document.querySelector('#space');
   if (canvas && !reduced) {
-    const ctx = canvas.getContext('2d');
-    const chars = '01<>/{}[]DEVPLAYCODE'; const size = 17; let drops = [];
-    const resize = () => { const r=Math.min(devicePixelRatio||1,2); canvas.width=innerWidth*r; canvas.height=innerHeight*r; ctx.setTransform(r,0,0,r,0,0); drops=Array.from({length:Math.ceil(innerWidth/size)},()=>Math.random()*-70); };
-    const draw = () => { ctx.fillStyle='rgba(5,7,20,.12)';ctx.fillRect(0,0,innerWidth,innerHeight);ctx.font=`${size}px monospace`;drops.forEach((y,i)=>{ctx.fillStyle=Math.random()>.97?'#ad55ff':'rgba(35,211,255,.65)';ctx.fillText(chars[Math.floor(Math.random()*chars.length)],i*size,y*size);drops[i]=y*size>innerHeight&&Math.random()>.975?-5:y+.38});requestAnimationFrame(draw)};
+    const ctx = canvas.getContext('2d'); let stars=[]; let w=0,h=0;
+    const resize=()=>{const r=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*r;canvas.height=h*r;ctx.setTransform(r,0,0,r,0,0);stars=Array.from({length:Math.min(130,Math.floor(w*h/6000))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.35,v:Math.random()*.22+.04,p:Math.random()*6.28}))};
+    const draw=()=>{ctx.clearRect(0,0,w,h);stars.forEach(s=>{s.y-=s.v;if(s.y<-5){s.y=h+5;s.x=Math.random()*w}s.p+=.025;const a=.22+Math.sin(s.p)*.35;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fillStyle=`rgba(225,238,255,${Math.max(.08,a)})`;ctx.shadowColor=s.r>1.4?'#9fd7ff':'transparent';ctx.shadowBlur=s.r>1.4?12:0;ctx.fill()});requestAnimationFrame(draw)};
     resize();addEventListener('resize',resize,{passive:true});requestAnimationFrame(draw);
   }
-  document.querySelectorAll('details').forEach(item => item.addEventListener('toggle', () => {
-    if (!item.open) return;
-    document.querySelectorAll('details[open]').forEach(other => { if (other !== item) other.open = false; });
-  }));
-  if (!reduced) {
-    const root = document.documentElement;
-    const card = document.querySelector('.tilt-card');
-    addEventListener('pointermove', e => {
-      root.style.setProperty('--cursor-x', `${e.clientX}px`);
-      root.style.setProperty('--cursor-y', `${e.clientY}px`);
-      if (!card || innerWidth < 681) return;
-      const r = card.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - .5;
-      const y = (e.clientY - r.top) / r.height - .5;
-      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-        card.style.transform = `rotateX(${-y * 4}deg) rotateY(${x * 6}deg) translateY(-2px)`;
-      } else card.style.transform = '';
-    }, { passive: true });
-    card?.addEventListener('pointerleave', () => { card.style.transform = ''; });
-  }
-  document.querySelectorAll('summary, .panel-body a').forEach(target => target.addEventListener('pointerdown', e => {
-    const r = target.getBoundingClientRect();
-    const wave = document.createElement('span');
-    wave.className = 'ripple'; wave.style.left = `${e.clientX-r.left}px`; wave.style.top = `${e.clientY-r.top}px`;
-    target.append(wave); wave.addEventListener('animationend', () => wave.remove(), { once:true });
-  }));
+  const toast=document.querySelector('.toast');
+  const notify=(text)=>{toast.textContent=text;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),1800)};
+  const share=async(title,url)=>{try{if(navigator.share)await navigator.share({title,url});else{await navigator.clipboard.writeText(url);notify('تم نسخ الرابط')}}catch(e){if(e.name!=='AbortError')notify('تعذر فتح المشاركة')}};
+  document.querySelector('[data-share-page]')?.addEventListener('click',()=>share('DevPlay Studio',location.href));
+  document.querySelectorAll('[data-share-url]').forEach(btn=>btn.addEventListener('click',()=>share(btn.dataset.shareTitle,btn.dataset.shareUrl)));
+  const modal=document.querySelector('.qr-modal');document.querySelector('[data-qr]')?.addEventListener('click',()=>modal.showModal());document.querySelector('.close-modal')?.addEventListener('click',()=>modal.close());modal?.addEventListener('click',e=>{if(e.target===modal)modal.close()});
 })();
