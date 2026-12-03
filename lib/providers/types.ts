@@ -1,4 +1,4 @@
-export type ProviderCode = "flexy" | "item4gamer" | (string & {});
+export type ProviderCode = "flexy" | "item4gamer" | "foxreload" | (string & {});
 export type ProviderCatalogKind = "topup" | "gift_card";
 export type ProviderHealth = "healthy" | "degraded" | "offline" | "unknown";
 export type ProviderSelectionMode = "manual" | "auto";

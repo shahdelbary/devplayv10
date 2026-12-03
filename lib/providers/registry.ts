@@ -1,11 +1,13 @@
 import "server-only";
 
 import { flexyAdapter } from "@/lib/providers/flexy/adapter";
+import { foxReloadAdapter } from "@/lib/providers/foxreload/adapter";
 import { item4gamerAdapter } from "@/lib/providers/item4gamer/adapter";
 import type { ProviderAdapter, ProviderCode } from "@/lib/providers/types";
 
 const adapters = new Map<ProviderCode, ProviderAdapter>([
   [flexyAdapter.code, flexyAdapter],
+  [foxReloadAdapter.code, foxReloadAdapter],
   [item4gamerAdapter.code, item4gamerAdapter],
 ]);
 
