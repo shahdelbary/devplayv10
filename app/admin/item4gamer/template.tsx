@@ -1,8 +1,11 @@
-import Link from "next/link";
-import type { ReactNode } from "react";
+import { redirect } from "next/navigation";
 
-import "./tabs.css";
-
-export default function Item4GamerTemplate({ children }: { children: ReactNode }) {
-  return <><nav className="i4g-admin-tabs"><Link href="/admin/item4gamer">المزامنة</Link><Link href="/admin/item4gamer/catalog">الكتالوج والاستيراد الجماعي</Link><Link href="/admin/products">منتجات المتجر</Link><Link href="/admin/providers">إعدادات الموردين</Link></nav>{children}</>;
+/**
+ * Item4Gamer is gone: the supplier shut down, its packages are switched off
+ * and its sync pages talk to an API that no longer answers. The section is
+ * kept in the tree so old orders can still be traced in the code, but it is
+ * not reachable from the panel.
+ */
+export default function RetiredItem4GamerTemplate() {
+  redirect("/admin/providers");
 }

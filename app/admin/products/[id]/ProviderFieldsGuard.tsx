@@ -7,11 +7,12 @@ import { ShieldCheck } from "lucide-react";
 export function ProviderFieldsGuard(){
   const {id}=useParams<{id:string}>();
   const [managed,setManaged]=useState(false);
+  const [provider,setProvider]=useState<string|null>(null);
   useEffect(()=>{
     let cancelled=false;
     fetch(`/api/admin/products/${encodeURIComponent(id)}/provider-field-mode`)
       .then((response)=>response.ok?response.json():Promise.reject())
-      .then((payload)=>{if(!cancelled)setManaged(Boolean(payload.providerManaged))})
+      .then((payload)=>{if(!cancelled){setManaged(Boolean(payload.providerManaged));setProvider(typeof payload.provider==="string"?payload.provider:null)}})
       .catch(()=>{});
     return()=>{cancelled=true};
   },[id]);
@@ -29,6 +30,6 @@ export function ProviderFieldsGuard(){
     return()=>observer.disconnect();
   },[managed]);
   if(!managed)return null;
-  return <aside style={{display:"flex",alignItems:"center",gap:8,margin:"12px 18px",padding:"11px 13px",border:"1px solid var(--primary-border)",borderRadius:12,background:"var(--primary-soft)",color:"var(--foreground)",direction:"rtl",fontSize:11}}><ShieldCheck size={18} color="var(--primary)"/><span><strong>حقول الباقات مُدارة تلقائيًا من Item4Gamer.</strong> تم إيقاف إضافة Player ID اليدوية لهذا المنتج حتى يصل كل حقل للمورد باسمه الصحيح.</span></aside>;
+  return <aside style={{display:"flex",alignItems:"center",gap:8,margin:"12px 18px",padding:"11px 13px",border:"1px solid var(--primary-border)",borderRadius:12,background:"var(--primary-soft)",color:"var(--foreground)",direction:"rtl",fontSize:11}}><ShieldCheck size={18} color="var(--primary)"/><span><strong>حقول الباقات مُدارة تلقائيًا من {provider ?? "المورد"}.</strong> تم إيقاف إضافة Player ID اليدوية لهذا المنتج حتى يصل كل حقل للمورد باسمه الصحيح.</span></aside>;
 }
 

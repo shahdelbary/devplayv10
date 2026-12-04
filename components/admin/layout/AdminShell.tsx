@@ -73,7 +73,7 @@ const navigationItems = [
   },
   {
     title: "باقات المورد",
-    description: "استيراد وربط عروض Flexy بالمتجر",
+    description: "ربط باقات FoxReload بالمتجر",
     href: "/admin/provider-offers",
     icon: PackagePlus,
   },
@@ -102,8 +102,8 @@ const navigationItems = [
     icon: Activity,
   },
   {
-    title: "API Center",
-    description: "المورد والمزامنة وحالة الاتصال",
+    title: "الموردين",
+    description: "FoxReload وحالة الاتصال والرصيد",
     href: "/admin/api-center",
     icon: PlugZap,
   },
