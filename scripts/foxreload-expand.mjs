@@ -22,7 +22,7 @@
  * has been looked at and the supplier is switched over.
  */
 
-import { writeFileSync } from "node:fs";
+import { writeFileSync, readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
 const args = process.argv.slice(2);
@@ -138,8 +138,38 @@ function titleOf(slug) {
   return text.replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-const tree = await api("/api/categories/tree?depth=2&withStockOnly=true");
-const roots = Array.isArray(tree) ? tree : (tree?.items ?? []);
+/**
+ * The tree call is unreliable: it has answered with an empty list twice,
+ * which silently reduced the whole plan to "nothing to do" and made two
+ * runs look successful while building nothing. So: retry, keep the last
+ * good copy on disk, fall back to it, and refuse to carry on with an empty
+ * catalogue rather than reporting zero as if it were an answer.
+ */
+const TREE_CACHE = "/opt/foxdata/tree-cache.json";
+
+async function readTree() {
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    const payload = await api("/api/categories/tree?depth=2&withStockOnly=true");
+    const roots = Array.isArray(payload) ? payload : (payload?.items ?? []);
+    const children = roots.reduce((a, r) => a + (r.children?.length ?? 0), 0);
+    if (roots.length && children) {
+      writeFileSync(TREE_CACHE, JSON.stringify(roots));
+      return roots;
+    }
+    console.log("  tree came back empty (attempt " + attempt + " of 5), retrying");
+    await new Promise((r) => setTimeout(r, 2000 * attempt));
+  }
+  try {
+    const cached = JSON.parse(readFileSync(TREE_CACHE, "utf8"));
+    if (Array.isArray(cached) && cached.length) {
+      console.log("tree still empty - using the last good copy from " + TREE_CACHE);
+      return cached;
+    }
+  } catch { /* no cache yet */ }
+  throw new Error("the category tree is empty and there is no cached copy; refusing to run, as this would look like an empty catalogue");
+}
+
+const roots = await readTree();
 const stockOf = (n) => Number(n.inStockProductsCount ?? n.productsCount ?? n.inStockCount ?? n.count ?? 0);
 
 const categories = [];
