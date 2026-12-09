@@ -13,4 +13,14 @@
   document.querySelector('[data-share-page]')?.addEventListener('click',()=>share('DevPlay Studio',location.href));
   document.querySelectorAll('[data-share-url]').forEach(btn=>btn.addEventListener('click',()=>share(btn.dataset.shareTitle,btn.dataset.shareUrl)));
   const modal=document.querySelector('.qr-modal');document.querySelector('[data-qr]')?.addEventListener('click',()=>modal.showModal());document.querySelector('.close-modal')?.addEventListener('click',()=>modal.close());modal?.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+  const infoModal=document.querySelector('.info-modal');
+  document.querySelectorAll('.info-link').forEach(btn=>btn.addEventListener('click',()=>{
+    infoModal.querySelector('h3').textContent=btn.dataset.infoTitle;
+    infoModal.querySelector('[data-info-about]').textContent=btn.dataset.infoAbout;
+    infoModal.querySelector('[data-info-benefit]').textContent=btn.dataset.infoBenefit;
+    infoModal.querySelector('[data-info-audience]').textContent=btn.dataset.infoAudience;
+    infoModal.showModal();
+  }));
+  document.querySelector('.close-info')?.addEventListener('click',()=>infoModal.close());
+  infoModal?.addEventListener('click',e=>{if(e.target===infoModal)infoModal.close()});
 })();
